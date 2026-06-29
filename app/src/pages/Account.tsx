@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { me, updateMe } from '@/api/auth';
 import { setCurrency } from '@/lib/auth';
+import { getLocale, setLocale, SUPPORTED_LOCALES } from '@/lib/format';
 
 const SUPPORTED_CURRENCIES = [
   { code: 'INR', label: 'Indian Rupee (INR)' },
@@ -21,6 +22,8 @@ export default function Account() {
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [currency, setCurrencyState] = useState('INR');
+  // 用户 locale 偏好（用于日期/数字/货币的本地化显示）
+  const [locale, setLocaleState] = useState('en-US');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -38,6 +41,8 @@ export default function Account() {
       } finally {
         setLoading(false);
       }
+      // locale 从本地存储读取（不需要后端同步）
+      setLocaleState(getLocale());
     };
     void load();
   }, [toast]);
@@ -47,9 +52,11 @@ export default function Account() {
     try {
       const updated = await updateMe({ preferred_currency: currency });
       setCurrency(updated.preferred_currency);
+      // locale 只存本地，立即生效
+      setLocale(locale);
       toast({
         title: 'Account updated',
-        description: `Default currency set to ${updated.preferred_currency}.`,
+        description: `Currency: ${updated.preferred_currency} · Locale: ${locale}`,
       });
     } catch (error: unknown) {
       const message =
@@ -95,6 +102,24 @@ export default function Account() {
                   </option>
                 ))}
               </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="preferred_locale">Preferred Locale</Label>
+              <select
+                id="preferred_locale"
+                className="input"
+                value={locale}
+                onChange={(e) => setLocaleState(e.target.value)}
+              >
+                {SUPPORTED_LOCALES.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground">
+                Controls date, number and currency display formatting.
+              </p>
             </div>
             <div className="flex justify-end">
               <Button

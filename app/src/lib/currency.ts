@@ -1,15 +1,7 @@
-import { getCurrency } from '@/lib/auth';
-
-export function formatMoney(amount: number, currencyCode?: string): string {
-  const currency = (currencyCode || getCurrency() || 'USD').toUpperCase();
-  try {
-    return new Intl.NumberFormat(undefined, {
-      style: 'currency',
-      currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Number(amount || 0));
-  } catch {
-    return `${currency} ${Number(amount || 0).toFixed(2)}`;
-  }
-}
+/**
+ * 旧版 currency 模块 —— 保留以兼容现有 import。
+ * 实际实现已迁移到 @/lib/format，支持 locale-aware 格式化。
+ *
+ * @see {@link ../format.ts} 完整的 locale-aware 格式化 API
+ */
+export { formatMoney } from '@/lib/format';
